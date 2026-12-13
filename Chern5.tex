@@ -1,0 +1,1380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[width=154mm,top=27mm,bottom=27mm,headheight=14pt,headsep=8mm]{geometry}
+\usepackage{microtype,booktabs,array,enumitem,fancyhdr,xcolor}
+\usepackage[bookmarksnumbered=true,pdfusetitle]{hyperref}
+\definecolor{ink}{HTML}{173C50}
+\definecolor{muted}{HTML}{465B67}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Chern's conjecture for closed minimal hypersurfaces of dimension five},
+ pdfsubject={A computer-assisted proof for review}, pdfauthor={}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textsc{Minimal hypersurfaces in the six-sphere}}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.7em,itemsep=3pt,topsep=4pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sym}{\operatorname{Sym}}
+\newcommand{\Rc}{\mathcal R}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Sc}{\operatorname{Scal}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\B}{\mathcal B}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Vv}{\mathcal V}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{muted}\textsc{Research manuscript for review}\quad\textbar\quad 13 December 2026}\par
+\vspace{1.2em}
+{\LARGE\bfseries\color{ink} Chern's conjecture for closed minimal\\[4pt]
+hypersurfaces of dimension five\par}
+\end{center}
+\vspace{.45em}
+\begin{abstract}
+Let \(F:M^5\to\sph^6(1)\) be a closed connected minimal immersion with
+constant scalar curvature. We give a computer-assisted proof that the squared
+norm \(S\) of the second fundamental form belongs to \(\{0,5\}\).
+In particular the image is an equator or a minimal Clifford hypersurface.
+The proof combines an integrated estimate near the Clifford value with
+twenty-four interval certificates. Each certificate compares a sum of
+squared tensor norms with contractions of zero integral. Near \(S=20\)
+the tensors involve three derivatives of the shape operator. An integrated
+bound for the highest derivative controls the error left by integer
+coefficients. The accompanying data and source code form the finite
+arithmetic part of the proof.
+\end{abstract}
+\noindent{\small\textit{Keywords.} Minimal immersion, scalar curvature, Chern conjecture,
+isoparametric hypersurface, sum of squares.}\par
+\smallskip
+\noindent{\small\textit{2020 Mathematics Subject Classification.} Primary 53C42. Secondary 53C40.}
+
+\section{The statement and the parameter intervals}\label{sec:intro}
+The hypersurface form of Chern's question asks whether the constant scalar
+curvatures of closed minimal hypersurfaces of a unit sphere form a discrete
+set in each fixed dimension. The stronger classification question asks
+whether every such hypersurface is isoparametric. Here closed means compact
+without boundary. We use scalar curvature equal to twice the sum of the
+sectional curvatures over unordered pairs in an orthonormal frame.
+
+\begin{theorem}\label{thm:main}
+Let \(M\) be a smooth closed connected five-manifold and let
+\(F:M\to\sph^6(1)\) be a smooth minimal immersion. Suppose the induced
+metric has constant scalar curvature. Write \(S=|A_0|^2\) for the squared
+norm of its shape operator in the unit sphere. Then \(S=0\) or \(S=5\).
+Up to an ambient isometry the image is respectively an equator or one of
+\[
+ \sph^p\!\left(\sqrt{p/5}\right)\times
+ \sph^{5-p}\!\left(\sqrt{(5-p)/5}\right),\qquad p=1,2.
+\]
+The map onto its image is a finite covering. All the listed images occur.
+\end{theorem}
+
+Thus the scalar curvature set is \(\{15,20\}\). No hypothesis is imposed
+on embeddedness, orientability, multiplicities or volume. Constant principal
+curvatures are understood locally with a choice of unit normal.
+
+\paragraph{Background.}
+Simons' identity \cite{Simons} and the equality analysis of Chern, do Carmo
+and Kobayashi \cite{CDK} describe the first gap and its endpoints.
+The differentiated identity used below is of Peng--Terng type \cite{PT}.
+Recent work on pinching for complete hypersurfaces includes
+\cite{LiXu}. In dimension five, Tao \cite{Tao} considers rigidity under
+additional restrictions on the principal curvatures and power sums.
+The use of tensor divergences in a finite certificate was motivated by
+Yu's four-dimensional preprint \cite{Yu}. All identities and sign tests
+needed here are given below or in the accompanying arithmetic supplement.
+No classification from a different dimension is used.
+
+\paragraph{Plan.}
+The Gauss equation gives \(\Sc=20-S\). For \(S>0\) we rescale to
+\(|A|=1\) and put \(b=1/S\). Simons' identity leaves \(S=5\) and
+\(0<b<1/5\). The following table is a guide to the latter exclusion.
+All endpoints in the finite calculations are included. The artificial
+endpoint \(b=0\) lets a compact interval cover arbitrarily large \(S\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range of \(b\) & Argument & Reference\\
+\midrule
+\([99/500,1/5)\) & Integrated estimate & Lemma~\ref{lem:near}\\
+\([3/32,99/500]\) & One polynomial of degree seven & \S\ref{sec:large}\\
+\([0,107/2500]\), \([563/10000,3/32]\) & Thirteen certificates & \S\ref{sec:outer}\\
+\([107/2500,563/10000]\) & Ten higher-order certificates & \S\ref{sec:central}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The common mechanism is integration of a nonnegative scalar whose
+expansion has strictly negative mean. Section~\ref{sec:geom} gives the
+geometric identities and the estimate near \(S=5\).
+Sections~\ref{sec:jet}--\ref{sec:language} justify the reductions and
+bounds on the remaining contractions. The sign tests are finite lemmas
+with explicit input data. Section~\ref{sec:finish} completes the geometric
+argument. Appendix~\ref{app:replay} describes how to reproduce the
+arithmetic independently of the search for the coefficients.
+
+\section{Normalization and the estimate near the Clifford value}\label{sec:geom}
+
+\subsection{Conventions and the first derivative}
+Work on one connected component of the unit normal bundle. Its projection
+is a finite covering onto \(M\), since the base is connected and the
+projection is both open and proper. The lifted immersion has a global
+unit normal. All integrations below take place on this closed cover.
+Statements about its image descend because the projection is onto.
+
+For \(S>0\), multiply ambient and intrinsic lengths by \(\sqrt S\).
+The rescaled metric is \(g=Sg_0\) and the ambient sectional curvature
+is \(b\). In corresponding orthonormal frames \(A=\sqrt b\,A_0\).
+Use the metric to identify \(A\) with a symmetric covariant two-tensor.
+Then
+\[
+ f_j=\tr A^j,\qquad f_0=5,\quad f_1=0,\quad f_2=1,\qquad
+ \E Z=\frac{1}{\operatorname{Vol}_g(M')}\int_{M'} Z\,\dd v_g ,
+\]
+where \(M'\) denotes the chosen cover. Norms are Hilbert--Schmidt norms
+unless specified otherwise. We append derivative indices on the right
+in the order taken, write \(\Delta=\tr\nabla^2\), and use repeated-index
+summation. The Gauss and Ricci equations in these conventions are
+\begin{align}
+ K_{aikl}
+ &= b(\delta_{ak}\delta_{il}-\delta_{al}\delta_{ik})
+       +A_{ak}A_{il}-A_{al}A_{ik},\label{eq:K}\\
+ B_{I;kl}-B_{I;lk}
+ &=\sum_{s,a}K_{a i_s k l}B_{I(s:a)}
+   =:(\Rc_{kl}B)_I .\label{eq:ric}
+\end{align}
+Here \(I(s:a)\) replaces slot \(s\) of \(I\) by \(a\).
+Define
+\[
+ T_{ijk}=A_{ij;k},\qquad U_{ijkl}=T_{ijk;l},\qquad
+ V=\sym U,\qquad W=\sym\nabla V ,
+\]
+where \(\sym\) averages over all permutations of the indicated tensor
+slots. Codazzi makes \(T\) symmetric and \(U\) symmetric in its first
+three slots. In a principal frame at a point with entries \(\lambda_i\),
+\begin{equation}\label{eq:C}
+ C_{ijkl}:=U_{ijkl}-U_{ijlk}
+ =(\lambda_i-\lambda_j)(b+\lambda_i\lambda_j)
+       (\delta_{ik}\delta_{jl}-\delta_{il}\delta_{jk})
+\end{equation}
+with the four indices fixed. Indeed, the two slots in \eqref{eq:ric}
+contribute \(\lambda_j K_{jikl}+\lambda_i K_{ijkl}\).
+By symmetry of the first three slots and \(\sum_a U_{aaij}=0\),
+\(\Delta A_{ij}=\sum_a C_{iaja}\).
+For \(i=j\) this sum is \(5b\lambda_i-\lambda_i\), and for \(i\ne j\)
+it is zero. This proves the rescaled Simons identity. Applying half the
+Laplacian to \(|A|^2=1\) now yields
+\begin{equation}\label{eq:simons}
+ \Delta A=(5b-1)A,\qquad |T|^2=1-5b=:N.
+\end{equation}
+In particular \(S\ge5\). Differentiating \(f_1,f_2\) and \(N\) gives
+\begin{equation}\label{eq:traces}
+ T_{iik}=0,\qquad A_{ij}T_{ijk}=0,\qquad T_{ijk}U_{ijkl}=0.
+\end{equation}
+We shall exclude the case \(N>0\).
+
+\subsection{A differentiated identity}
+For later use, commuting the Laplacian through one derivative gives
+\begin{align}
+ (\Delta\nabla B)_{Ik}
+ &= (\nabla\Delta B)_{Ik}+\Ric_{ak}B_{I;a}
+     +2\sum_{s,a,p}K_{a i_s k p}B_{I(s:a);p}
+     +\sum_{s,a}D_{a i_s k}B_{I(s:a)},\label{eq:lap}\\
+ \Ric_{ak}&=4b\delta_{ak}-(A^2)_{ak},\qquad
+ D_{aik}=\sum_p(T_{akp}A_{ip}-A_{ap}T_{ikp}).\label{eq:divK}
+\end{align}
+Indeed, commuting the first two derivatives in \(B_{I;kpp}\)
+and differentiating the curvature term gives one copy of \(K*\nabla B\)
+and the divergence of \(K\). Commuting the last two derivatives in
+\(B_{I;pkp}\) gives a second copy and the action on the extra slot
+\(p\), namely \(\sum_p K_{apkp}=\Ric_{ak}\).
+In \(\sum_p\nabla_p K_{aikp}\) the two divergence terms vanish by
+Codazzi and minimality, giving \eqref{eq:divK}.
+
+\begin{lemma}\label{lem:peng}
+In a principal frame put
+\[
+ P=\sum_{ijk}\lambda_i^2 T_{ijk}^2,\qquad
+ Q=\sum_{ijk}\lambda_i\lambda_j T_{ijk}^2.
+\]
+Then
+\begin{equation}\label{eq:peng}
+ |U|^2=(1-13b)N+3(P-2Q),\qquad
+ 3(P-2Q)\le \tfrac{1+\sqrt{17}}{2}N .
+\end{equation}
+Consequently \(|V|\le |U|<2\).
+\end{lemma}
+\begin{proof}
+Contract \eqref{eq:lap} for \(B=A\) with \(T\). The first two terms give
+\((5b-1)N\) and \(4bN-P\). For one original slot,
+\(\sum_{a,p}K_{aikp}T_{ajp}=(b+\lambda_k\lambda_i)T_{ijk}\),
+since the two trace terms vanish by \eqref{eq:traces}. Both original
+slots and the coefficient two therefore give \(4bN+4Q\).
+In this frame \(D_{aik}=(\lambda_i-\lambda_a)T_{aik}\), so the two
+terms differentiating curvature give
+\(-\sum(\lambda_i-\lambda_j)^2T_{ijk}^2=2Q-2P\).
+Since \(N\) is constant, \(0=|U|^2+\ip{\Delta T}{T}\). This proves
+the identity.
+
+By symmetry, the coefficient of \(T_{ijk}^2\) in \(3(P-2Q)\) can be
+written
+\begin{equation}\label{eq:symbol}
+ c_{ijk}=2(\lambda_i^2+\lambda_j^2+\lambda_k^2)
+             -(\lambda_i+\lambda_j+\lambda_k)^2 .
+\end{equation}
+For distinct indices it is at most \(2\) by \(f_2=1\).
+For three equal indices it is nonpositive. For \(i=j\ne k\) it is
+\(\lambda_k^2-4\lambda_i\lambda_k\), with largest matrix eigenvalue
+\((1+\sqrt{17})/2\). Apply \(\lambda_i^2+\lambda_k^2\le1\) to obtain
+the stated bound. In particular \(1+(1+\sqrt{17})/2<4\) and
+\(0\le N\le1\). Symmetrization is an orthogonal projection.
+\end{proof}
+
+\subsection{The analytic interval}
+The norm estimate alone leaves a neighborhood of \(b=1/5\).
+The integrated identity below is essential in that neighborhood.
+\begin{lemma}\label{lem:near}
+If \(N>0\), then \(b<99/500\).
+\end{lemma}
+\begin{proof}
+Define the scalar functions
+\begin{equation}\label{eq:L}
+ L_0=f_4-f_3^2-b,\qquad
+ \mathcal F=\sum_{ij}(\lambda_i-\lambda_j)^2(b+\lambda_i\lambda_j)^2.
+\end{equation}
+Expanding the three powers of \(b\) gives
+\(\mathcal F=10b^2-4b+2f_4-2f_3^2=2(L_0-bN)\).
+We claim that
+\begin{equation}\label{eq:integral}
+ \E(P-2Q)=\E L_0,\qquad |U|^2-|V|^2=\tfrac34\mathcal F .
+\end{equation}
+Twice differentiating \(f_2\) gives
+\(A_{ad}U_{adij}=-\sum_{ad}T_{adi}T_{adj}\). Contract with \(A^2\)
+and apply \eqref{eq:C} to get
+\begin{align*}
+ -P
+ &=\sum_{ij}\lambda_i\lambda_j^2 U_{iijj}\\
+ &=\sum_{ij}\lambda_i\lambda_j^2 U_{jjii}
+   +\sum_{ij}\lambda_i\lambda_j^2(\lambda_i-\lambda_j)(b+\lambda_i\lambda_j).
+\end{align*}
+The last sum is \(b+f_3^2-f_4=-L_0\). The first sum on the second
+line is the invariant contraction \(A_{kl}(A^2)_{ij}U_{ijkl}\).
+Integrate by parts in \(l\). The divergence of \(A\) vanishes and
+\((A^2)_{ij;l}=(\lambda_i+\lambda_j)T_{ijl}\) at the chosen point.
+The resulting mean is
+\(-\E\sum_{ijk}\lambda_k(\lambda_i+\lambda_j)T_{ijk}^2=-2\E Q\).
+This proves the first assertion without differentiating a principal frame.
+
+For the second assertion the symmetry of \(U\) gives
+\begin{equation}\label{eq:split}
+ U_{ijkl}-V_{ijkl}
+   =\tfrac14(C_{ijkl}+C_{ikjl}+C_{jkil}).
+\end{equation}
+For each unordered pair \(i\ne j\), the six arrangements of \(i,i,j,j\)
+have three corrections equal to
+\((\lambda_i-\lambda_j)(b+\lambda_i\lambda_j)/2\) and three of the
+opposite sign. All other corrections vanish. Summing squares and using
+orthogonality gives \eqref{eq:integral}.
+
+It follows from \eqref{eq:peng} and \eqref{eq:integral} that
+\begin{align}
+ 0\le\E |V|^2&=(1-\tfrac{23}{2}b)N+\tfrac32 \E L_0,\label{eq:near1}\\
+ \E\mathcal F&=2\{\E(P-2Q)-bN\}\le 2N .\label{eq:near2}
+\end{align}
+For the second bound use \((1+\sqrt{17})/6<1\).
+Put \(e=\max(0,\max_{i,j}(-\lambda_i\lambda_j-b))\).
+If \(e>0\), a maximizing pair has opposite signs. The two orders of
+this pair in \(\mathcal F\) give at least
+\(8|\lambda_i\lambda_j|e^2\ge8e^3\). The same lower bound holds for
+\(e=0\). For three distinct indices the expansion of \eqref{eq:symbol}
+contains the sum of three squares and minus twice the sum of the three
+pairwise products. At most two products are negative. Hence
+\(c_{ijk}\le 1+4b+4e\). The repeated-index formulas in the proof of
+Lemma~\ref{lem:peng} give the same bound. As \(N\) is a positive constant,
+Jensen's inequality and \eqref{eq:near1}--\eqref{eq:near2} yield
+\[
+ 23b-2\le\frac{3\E L_0}{N}\le1+4b+4\E e
+ \le1+4b+2(\E\mathcal F)^{1/3}\le1+4b+(16N)^{1/3}.
+\]
+Thus \(1-4N-b=19b-3\le(16N)^{1/3}\).
+If \(b\ge99/500\), then \(N\le1/100\) and \(b\le1/5\), giving
+\(19/25\le(16/100)^{1/3}\). Cubing contradicts
+\(6859/15625>4/25\).
+\end{proof}
+
+\section{Symmetric derivatives and their traces}\label{sec:jet}
+
+The low-order certificates use \(A,T,V\). Only the ten intervals in
+Section~\ref{sec:central} require \(W\). We derive the reductions for
+both orders using the same slot convention.
+
+\subsection{Commuting the nonsymmetric part}
+Let \(H_2=A,\ H_3=T,\ H_4=V,\ H_5=W\). With \(H_{r+1}=\sym\nabla H_r\),
+write \(Q_r(\cdot;h)=\nabla_h H_r-H_{r+1}(\cdot,h)\), so \(Q_2=0\).
+A repeated argument such as \(z^r\) means \(r\) copies of \(z\).
+All differentiations of a tensor evaluated on vectors below use parallel
+extensions at the point in question.
+\begin{lemma}\label{lem:Q}
+For \(r=3,4\),
+\begin{equation}\label{eq:qrec}
+ Q_r(z^r;h)=\frac{r}{r+1}
+ \left[(\Rc_{z,h} H_{r-1})(z^{r-1})
+        +(\nabla_z Q_{r-1})(z^{r-1};h)\right].
+\end{equation}
+Set \(a=A(z,z),\ c=A(z,h),\ d=A^2(z,z),\ e=A^2(z,h)\). Then
+\begin{align}
+ Q_3(z^3;h)&=\tfrac32\{b(a\ip zh-c|z|^2)+dc-ea\},\label{eq:q3}\\
+ Q_4(z^4;h)&=\tfrac65\big\{3b(T(z^3)\ip zh-T(z^2,h)|z|^2)
+                +4T(Az,z,z)c \notag\\
+ &\hspace{2em} -3T(Ah,z,z)a+T(z^2,h)d-T(z^3)e
+                -T(Az,z,h)a\big\}.\label{eq:q4}
+\end{align}
+\end{lemma}
+\begin{proof}
+Subtract the average over possible derivative slots from
+\((\nabla_h H_r)(z^r)\). The difference is \(r/(r+1)\) times
+\((\nabla_h H_r)(z^r)-(\nabla_z H_r)(z^{r-1},h)\).
+In the first term use \(H_r(z^r)=(\nabla_z H_{r-1})(z^{r-1})\).
+In the second use
+\(H_r(z^{r-1},h)=(\nabla_h H_{r-1})(z^{r-1})-Q_{r-1}(z^{r-1};h)\).
+Equation~\eqref{eq:ric} proves \eqref{eq:qrec}. For \(r=3\) the two
+slots of \(A\) contribute equally, giving \eqref{eq:q3}.
+For \(r=4\) the curvature term in brackets is
+\[
+ 3\{b(T(z^3)\ip zh-T(z^2,h)|z|^2)+T(Az,z,z)c-T(Ah,z,z)a\}.
+\]
+Differentiate \eqref{eq:q3} using \(a'=T(z^3),\ c'=T(z^2,h)\),
+\(d'=2T(Az,z,z)\) and \(e'=T(Az,z,h)+T(Ah,z,z)\).
+Adding and multiplying by \(4/5\) gives \eqref{eq:q4}.
+Symmetry in the slots before the semicolon recovers the full tensor by
+polarization. The derivative slot after it is kept fixed.
+\end{proof}
+
+\subsection{Two contractions at each order}
+Write \(B:H\) for contracting two slots of \(H\) against \(B\),
+where \(B=I\) or \(A\). Put \(T_z=T(\cdot,\cdot,z)\),
+\(V_{zz}=V(\cdot,\cdot,z,z)\), and use
+\[
+ t_j=T(A^jz,z,z),\qquad t_{ij}=T(A^iz,A^jz,z),\qquad
+ \tau=\ip{A^2}{T_z}.
+\]
+In particular \(t_0=T(z^3)\). In subscripts such as \(11\) and \(12\)
+the two digits denote separate exponents.
+\begin{lemma}\label{lem:trace}
+The contractions needed for the reduction are \(I:T=A:T=0\) and
+\begin{align}
+ (I:V)(z^2)&=\tfrac12(5b-1)a,\label{eq:iv}\\
+ (A:V)(z^2)&=-|T_z|^2-\tfrac12(b|z|^2+f_3 a-d),\label{eq:av}\\
+ (I:W)(z^3)&=\left(\tfrac{5b-1}{2}+\tfrac{18b-1}{5}\right)t_0
+                     -\tfrac35 t_2+\tfrac65 t_{11},\label{eq:iw}\\
+ (A:W)(z^3)&=-3\ip{T_z}{V_{zz}}-\tfrac{39}{10}\tau a
+       -\tfrac7{10}f_3t_0+\tfrac{9+3b}{5}t_1
+       -\tfrac35 t_3+\tfrac65 t_{12}.\label{eq:aw}
+\end{align}
+\end{lemma}
+\begin{proof}
+The first two vanishings are \eqref{eq:traces}. By \eqref{eq:split}
+in a principal frame,
+\((U-V)_{iijk}=\delta_{jk}(\lambda_i-\lambda_j)
+(b+\lambda_i\lambda_j)/2\) for fixed indices. Summing in \(i\)
+with multipliers \(1,\lambda_i\), respectively, and using
+\(I:U=0\) and \((A:U)(z,z)=-|T_z|^2\) proves
+\eqref{eq:iv}--\eqref{eq:av}.
+
+For clarity, write \(q_B\) for the contraction of \(Q_4(\cdot;z)\)
+against \(B\) with two arguments left equal to \(z\). Then
+\begin{equation}\label{eq:tdiff}
+ (B:W)(z^3)=\nabla_z\big((B:V)(z^2)\big)
+                  -((\nabla_z B):V)(z^2)-q_B.
+\end{equation}
+To compute \(q_B\), replace the four first arguments in \eqref{eq:q4}
+by \(x\) and the last by \(z\). On the expression in braces apply
+\(\frac12\sum B_{ij}\partial_{x_i}\partial_{x_j}\) at \(x=z\).
+This sums the six choices of an unordered pair. Multiplication by
+\((6/5)/6=1/5\) gives \(q_B\).
+
+The following table gives the pair sums before this last division.
+Here \(a_x=A(x,x),\,c_x=A(x,z),\,d_x=A^2(x,x),\,e_x=A^2(x,z)\).
+The coefficients in the first column are included.
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Term in braces & \(B=I\) & \(B=A\)\\
+\midrule
+\(3b[T(x^3)\ip xz-T(x^2,z)|x|^2]\) & \(-18b t_0\) & \(-3b t_1\)\\
+\(4T(Ax,x,x)c_x\)& \(4t_2+8t_{11}\)& \(8\tau a+4t_3+8t_{12}\)\\
+\(-3T(Az,x,x)a_x\)& \(-12t_{11}\)& \(-3t_1-12t_{12}\)\\
+\(T(x^2,z)d_x\)& \(t_0+4t_2\)& \(f_3t_0+4t_3\)\\
+\(-T(x^3)e_x\)& \(-3t_2\)& \(-3t_3\)\\
+\(-T(Ax,x,z)a_x\)& \(-2t_2-2t_{11}\)& \(-\tau a-t_1-2t_3-2t_{12}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For instance, for \(T(x^2,z)d_x\) the pair inside \(T\) gives zero,
+the pair inside \(d_x\) gives \(\tr(BA^2)t_0\), and four crossing
+pairs give \(4T(BA^2z,z,z)\). Thus
+\begin{align*}
+ 5q_I&=(1-18b)t_0+3t_2-6t_{11},\\
+ 5q_A&=7\tau a+f_3t_0-(4+3b)t_1+3t_3-6t_{12}.
+\end{align*}
+For \(B=I\), substitute \eqref{eq:iv} in \eqref{eq:tdiff}.
+For \(B=A\), \(\nabla_z f_3=3\tau\) and \(\nabla_z d=2t_1\).
+The diagonal formula for \(U-V\), contracted with \(T_z\) in its
+first two slots, gives
+\(\ip{T_z}{Q_3(\cdot,\cdot,z;z)}=\tau a/2\)
+because the off-diagonal corrections cancel in pairs in the last two slots
+and \(I:T=A:T=0\). Consequently
+\[
+ \nabla_z|T_z|^2=2\ip{T_z}{V_{zz}}+\tau a,\qquad
+ ((\nabla_z A):V)(z^2)=\ip{T_z}{V_{zz}}.
+\]
+The first two terms of \eqref{eq:tdiff} for \(B=A\) therefore sum to
+\(-3\ip{T_z}{V_{zz}}-\frac52\tau a-\frac12 f_3t_0+t_1\).
+Subtracting \(q_A\) proves \eqref{eq:aw}.
+\end{proof}
+
+\subsection{An integral bound at third order}
+\begin{lemma}\label{lem:W}
+In the normalized metric, \(\E|W|^2\le1385\).
+\end{lemma}
+\begin{proof}
+We keep deliberately loose constants to specify exactly the bounds used
+in the computation. A contraction of two tensors over their common
+summation indices is a matrix product after grouping indices. Its
+Hilbert--Schmidt norm is at most the product of the two norms.
+By \eqref{eq:K}, \eqref{eq:divK}, \(5b\le1\), \(|A|=1\) and \(|T|\le1\),
+\[
+ |K|\le 2\cdot 5b+2\le4,\qquad |\Ric|_{\op}\le2,\qquad |D|\le2 .
+\]
+For \(B=A\), \eqref{eq:lap} gives
+\(|\Delta T|\le1+2+4\cdot4+2\cdot2=23\).
+Thus \(|U|^2=-\ip{T}{\Delta T}\le23\). We use \(|U|,|V|\le5\)
+here. The sharper bound in Lemma~\ref{lem:peng} will be useful for
+the low-order certificates.
+
+Differentiate \eqref{eq:K} and \eqref{eq:divK}. The product rule gives
+\(|\nabla K|\le4,\ |\nabla\Ric|\le2,\ |\nabla D|\le2(5+1)=12\).
+In \eqref{eq:lap} for \(B=A\), differentiate the four terms in order,
+using \(\Delta A=-NA\) with constant \(N\). This gives
+\[
+ |\nabla\Delta T|
+ \le 5+(2+2\cdot5)+4(4+4\cdot5)+2(12+2)=141 .
+\]
+For \(B=T\) the three original slots give
+\(|\Delta U|\le141+2\cdot5+6\cdot4\cdot5+3\cdot2=277\).
+Symmetrization commutes with covariant differentiation on the original
+slots and is norm decreasing. Integration by parts therefore gives
+\[
+ \E|W|^2\le\E|\nabla U|^2=-\E\ip{U}{\Delta U}\le5\cdot277 .
+\]
+\end{proof}
+
+\section{From tensor identities to a finite calculation}\label{sec:language}
+
+\subsection{Contraction graphs}
+A graph \(Z=(f,v,E)\) with \(k\) free slots denotes a covariant tensor.
+The list \(f\) contributes \(\prod_{j\in f} f_j\), with repetitions.
+Internal vertices numbered from \(0\) have valences \(v_i=3,4,5\)
+and carry \(T,V,W\), respectively. A vertex \(-j\), \(1\le j\le k\),
+is the \(j\)-th free slot and has valence one. An edge \((i,j,m)\)
+in the multiset \(E\) joins its two slots by \(A^m\), with \(A^0=I\).
+A loop uses two slots at its vertex. Each internal slot is contracted
+exactly once. We identify a graph with its tensor when evaluating it.
+The empty graph \(\one=((),(),())\) is the scalar \(1\).
+The weight is
+\[
+ w(Z)=\sum_{j\in f}j+\sum_i(v_i-1)+\sum_{(i,j,m)\in E}m .
+\]
+In homogeneous counting \(b\) has weight two. These are bookkeeping
+weights, with the normalization \(f_2=1\) allowed to lower them.
+
+\begin{example}\label{ex:div}
+The first vector in the layer labelled \(0\) in the higher-order data is
+\[
+ ((),(3),((-1,0,1),(0,0,2)))\quad\longleftrightarrow\quad
+ B_i=A_{ia}T_{abc}(A^2)_{bc}.
+\]
+Its divergence has three product-rule contributions. The first vanishes
+since \(A_{ia;i}=0\). The other two are
+\[
+ A_{ia}U_{abci}(A^2)_{bc}
+ +A_{ia}T_{abc}\{T_{bdi}A_{dc}+A_{bd}T_{dci}\}.
+\]
+In a principal frame the second expression after the plus sign becomes
+\(\sum_{abc}\lambda_a(\lambda_b+\lambda_c)T_{abc}^2=2Q\).
+In the first expression \(U_{abb a}=U_{bbaa}\), so
+\eqref{eq:split} gives
+\[
+ \operatorname{div}B
+ =\sum_{ab}\lambda_a\lambda_b^2 V_{aabb}
+       +\tfrac12 L_0+2Q .
+\]
+Now contract \eqref{eq:av} with \(A^2\). The sum involving \(V\)
+is \(-P+L_0/2\), so \(\operatorname{div}B=2Q-P+f_4-f_3^2-b\).
+In the higher-order scalar list the first five graphs, starting at zero,
+are \(1,P,Q,f_4,f_3^2\). In terms of \(u=20b-1\) their coefficients
+in this row are exactly \((-(1+u)/20,-1,2,1,-1)\).
+\end{example}
+
+\subsection{The relations of zero mean}\label{sec:relations}
+Let \(D_i\) denote the scalars in the following list, with the actual
+contractions specified in the data. The single index on \(D_i\) numbers
+relations and is unrelated to the three-index tensor in \eqref{eq:divK}.
+All produce \(\E D_i=0\).
+
+\paragraph{Differential relations.}
+A vector \(B\) gives either \(B_{i;i}\) (\file{div}) or
+\(B_lT_{ijk}U_{ijkl}\) (\file{TU}). These have zero integral by the
+divergence theorem and \eqref{eq:traces}, respectively. A tensor
+\(B_{Ikl}\) with \(|I|=3\) gives the scalar (\file{comm})
+\begin{equation}\label{eq:comm}
+ B_{Ikl}(\Rc_{kl}T)_I+B_{Ikl;l}U_{Ik}-B_{Ikl;k}U_{Il}.
+\end{equation}
+Indeed, \((\Rc_{kl}T)_I=U_{Ik;l}-U_{Il;k}\). Integration by parts
+cancels the last two terms. For \(|I|=4\) the scalar (\file{commV}) is
+\begin{align}
+ B_{Ikl}\big[(\Rc_{kl}V)_I
+ - (Q_4)_{Ik;l}+(Q_4)_{Il;k}\big]
+ + B_{Ikl;l} W_{Ik}-B_{Ikl;k}W_{Il} .\label{eq:commV}
+\end{align}
+Here \((Q_4)_{Ik;l}\) means \(\nabla_l(Q_4(\cdot;k))_I\) as a tensor,
+including the \(k\)-slot. Substituting \(\nabla V=W+Q_4\) into
+\eqref{eq:ric} shows that the bracket is \(W_{Ik;l}-W_{Il;k}\).
+Integration by parts again proves the assertion. The differentiated
+multipliers contain no \(W\). Expand their derivatives by replacing
+one \(A,T,V\) at a time by \(T,V+Q_3,W+Q_4\), respectively.
+Differentiating \eqref{eq:q4} itself uses only \(\nabla A,\nabla T\).
+
+\paragraph{Alternation in six slots.}
+For \file{alt} the input is \((v,I,J,E)\). Here valence two is also
+allowed and carries \(A\). Each of \(I,J\) specifies six marked slots by
+their vertex labels. The other slots are joined by the unweighted pairs
+in \(E\). Join the \(i\)-th left slot to the \(\pi(i)\)-th right slot
+using the metric and sum with sign over \(\pi\in\mathfrak S_6\).
+This contraction vanishes since \(\bigwedge^6\R^5=0\).
+Repeated marks at a vertex use different slots.
+
+\paragraph{Complementary minors.}
+For \(B(z)=I-zA\), \(2\le h\le6\), and lists of indices \(I,J\) of
+length \(h\), we have
+\begin{equation}\label{eq:minor}
+ [z^{6-h}]\left\{\det B(z)\,
+   \det\big((B(z)^{-1})_{I_iJ_j}\big)_{i,j=1}^h\right\}=0 .
+\end{equation}
+Repeated indices on either side make the determinant zero, covering
+\(h=6\). Otherwise move rows \(J\) and columns \(I\) of \(B\) to the
+front in the specified orders. For a block matrix
+\(\left(\begin{smallmatrix}D&E\\F&G\end{smallmatrix}\right)\)
+with \(G\) invertible, the top left block of its inverse is
+\((D-EG^{-1}F)^{-1}\). The determinant product is therefore
+\(\pm\det G\). This identity extends by continuity to every invertible
+matrix, with the empty complementary determinant equal to \(1\).
+Since \(B(0)=I\), the product near zero is a polynomial of degree
+at most \(5-h\). This proves \eqref{eq:minor}.
+
+In a \file{minor} row \((f,v,E,I,J)\), write the marked half-edges
+as \(I_i=(a_i,r_i)\), \(J_j=(c_j,s_j)\). The second entries are powers
+of \(A\) between the vertex and the marked slot. Let \(e_d=[z^d]\det B(z)\).
+Newton's identities give
+\begin{equation}\label{eq:ed}
+ (e_0,\ldots,e_5)=
+ (1,0,-\tfrac12,-f_3/3,\tfrac18-f_4/4,f_3/6-f_5/5).
+\end{equation}
+Expanding \(B(z)^{-1}=\sum_{m\ge0} z^m A^m\) in \eqref{eq:minor}
+gives the following explicit scalar, with the sum over nonnegative
+\(d,m_i\) and multiset union \(\sqcup\),
+\begin{equation}\label{eq:minorgraph}
+ \sum_{\pi\in\mathfrak S_h}\sgn(\pi)
+ \sum_{d+\sum m_i=6-h} e_d\,
+ Z\left(f,v,E\sqcup
+   \{(a_i,c_{\pi(i)},r_i+s_{\pi(i)}+m_i)\}_{i=1}^h\right)=0 .
+\end{equation}
+
+\subsection{A common reduction and its bounds}\label{sec:reduction}
+In forming inner products, give the tensor factors disjoint internal
+labels and glue equal free slots. Collapse every chain of \(A\)'s and
+identities into an edge, adding powers. A closed chain of degree \(j\)
+gives \(f_j\), including \(f_0=5\). Use \(f_1=0,\ f_2=1\), and
+Cayley--Hamilton with \eqref{eq:ed},
+\begin{equation}\label{eq:CH}
+ A^5=\tfrac12 A^3+\tfrac{f_3}{3}A^2+
+       (\tfrac{f_4}4-\tfrac18)A+(\tfrac{f_5}5-\tfrac{f_3}6)I .
+\end{equation}
+Apply this to powers of degree at least five on edges and strictly
+greater than five in traces. A loop of degree zero or one on an internal vertex is reduced
+by Lemma~\ref{lem:trace}. Two \(T\)'s joined by three edges of
+degree zero give \(N\). For these substitutions one can order terms
+lexicographically by the numbers of \(W,V,T\) and then the sum of
+the excess degrees of edges above four and traces above five.
+A trace substitution on a vertex lowers one of the vertex counts
+before it increases any later count. Equation~\eqref{eq:CH} lowers
+the excess when used as specified. Small scalar traces are removed
+immediately. Thus the reductions terminate.
+
+Relabelling symmetric internal vertices of equal rank preserves a
+contraction. Different reduction orders need not be identified.
+Every equality is evaluated on the geometric tensors before integration.
+Linear independence of graph symbols is immaterial.
+
+\begin{lemma}\label{lem:bound}
+Suppose a reduced scalar graph \(Z\) has trace degrees between three and
+five and every loop has positive degree. If \(m\) vertices carry \(V\)
+and \(h\) carry \(W\), where \(2m+3h\le6\), then
+\begin{equation}\label{eq:bound}
+ |\E Z|\le B_Z:=5^m b_h,\qquad (b_0,b_1,b_2)=(1,38,1385).
+\end{equation}
+When there is no \(W\) and \(m\le2\), one may use \(|Z|\le4\) pointwise.
+\end{lemma}
+\begin{proof}
+By \(f_2=1\), \(|\lambda_i|\le1\), \(|f_j|\le1\) for \(j\ge2\), and
+\(|A^r|\le1\) for \(r\ge1\). First contract every loop against its
+positive power of \(A\). Each partial contraction has norm at most the
+norm of the original vertex by Cauchy--Schwarz. On an edge between
+distinct vertices apply \(A^r\) to one endpoint with operator norm at
+most one, also when \(r=0\). Merge two adjacent vertices over
+\emph{all} common edges at once. This is a matrix multiplication, so the
+Hilbert--Schmidt norm of the result is at most the product of the input
+norms, and no new loop occurs. Multiply the answers for disjoint
+components. Thus \(|Z|\le|V|^m |W|^h\) since \(|T|\le1\).
+Use \(|V|\le5\), Lemma~\ref{lem:W}, and
+\(\E|W|\le\sqrt{1385}<38\). The final assertion follows from \(|V|<2\).
+\end{proof}
+
+\subsection{Nonnegative forms and polynomial tests}\label{sec:positive}
+For a list of tensors \(F_i^q\) of the same rank \(k\), let a permutation
+move slot \(i\) to slot \(\pi(i)\), and let \(P_q\) be an integer
+linear combination of such permutations. For every listed operator
+the integer group-algebra calculation checks
+\begin{equation}\label{eq:psd}
+ P_q^*P_q=d_q P_q,\quad d_q>0,\qquad
+ G^q_{ij}=\ip{F_i^q}{P_q F_j^q}.
+\end{equation}
+Explicitly, accumulate \(c_\pi c_\sigma\) at \(\pi^{-1}\sigma\)
+for all pairs of terms of \(P_q\), then compare the coefficients to
+\(d_qc_\rho\) for each \(\rho\). In the higher-order tables \(d_q\)
+is obtained by division at the identity permutation and the equality
+is checked at every permutation. Hence \(P_q\) is self-adjoint and
+\[
+ v^\top G^qv=d_q^{-1}\left|P_q\sum_i v_i F_i^q\right|^2\ge0 .
+\]
+In particular \(\Sigma=\sum_q\tr((R^q)^\top G^q R^q)\ge0\) for
+any real matrices \(R^q\) with one row per tensor. Since \(b\) is
+constant on \(M'\), every coefficient depending only on \(b\) can be
+taken outside \(\E\). It suffices to prove a strictly negative upper
+bound for \(\E(\Sigma-\sum_i\alpha_i D_i)\).
+
+We record two equivalent sign tests. Put
+\(\B_{m,i}(y)=\binom mi y^i(1-y)^{m-i}\) for \(0\le y\le1\).
+These functions are nonnegative and sum to one. For
+\(p(t)=\sum_{k=0}^m c_k t^k\), substitute \(t=x_0+(x_1-x_0)y\).
+Then
+\begin{align}
+ h_j&=(x_1-x_0)^j\sum_{k=j}^m\binom kj c_k x_0^{k-j},\qquad
+ C_i=\sum_{j=0}^i\frac{\binom ij}{\binom mj}h_j,\label{eq:bern}\\
+ p(t)&=\sum_{i=0}^m C_i\B_{m,i}(y)\le\max_i C_i.\notag
+\end{align}
+Indeed, multiply \(y^j\) by \((y+1-y)^{m-j}\) and collect terms.
+Equivalently, expanding \(((1-y)x_0+yx_1)^j\) and raising the degree
+to \(m\) gives
+\begin{equation}\label{eq:direct}
+ C_i=\sum_{j=0}^m\frac{c_j}{\binom mj}
+ \sum_{r=\max(0,i+j-m)}^{\min(i,j)}
+    \binom ir\binom{m-i}{j-r}x_1^r x_0^{j-r}.
+\end{equation}
+Both formulas permit trailing zero coefficients. The arithmetic uses
+rational endpoints and comparisons after clearing positive denominators.
+
+\section{A degree-seven certificate for larger values of \texorpdfstring{\(b\)}{b}}\label{sec:large}
+\begin{proposition}\label{prop:large}
+There is no immersion as in Theorem~\ref{thm:main} with
+\(3/32\le b\le99/500\).
+\end{proposition}
+\begin{proof}
+Set \(L=3/32,\ H=99/500,\ t=(b-L)/(H-L),\ u=20b-1\) and \(D=2^{50}\).
+Use the integer data in \file{chern5_exact/gap5.json.gz} relative to
+the supplement root. Each entry of \file{identities} is a type,
+a multiplier graph and the coefficients of \(a_i(u)\) in ascending
+powers. They specify \(101\) divergences, \(4\) contractions of
+\(T_{ijk}U_{ijkl}=0\), and \(78\) instances of \eqref{eq:comm}.
+For each block in \file{squares} there is a rank, a list of tensors
+\(F_j\) and two lists \(\mathcal L_0,\mathcal L_1\) of integer rows.
+Form
+\begin{equation}\label{eq:phi}
+ \Phi=\sum_i\frac{a_i(u)}{D}D_i+
+ \sum_{\rm blocks}\sum_{\epsilon=0}^1
+ \B_{1,\epsilon}(t)\sum_{v\in\mathcal L_\epsilon}
+       \left|\sum_j \frac{v_j}{D} F_j\right|^2 .
+\end{equation}
+The numbers of squared norms by rank \(0,1,2,3,4\) are
+\(16,12,70,96,376\). We have \(\E\Phi\ge0\).
+
+For the finite evaluation, multiply by \(D^2\). Add the \(D a_i\)
+multiples of the expanded relations. In each of the two groups in a
+block, the multiplier of \(\ip{F_i}{F_j}\), \(j\le i\), is
+\((2-\delta_{ij})\sum_v v_i v_j\) times the corresponding linear
+Bernstein polynomial. Gluing gives \(1356\) raw scalar graphs.
+Apply the reductions of Section~\ref{sec:reduction} and substitute
+\(b=L+(H-L)t\). Each squared tensor has input weight at most six and
+each summand including its polynomial multiplier has weight at most
+fourteen. Thus the degree in \(t\) is at most seven, also checked
+directly in the expansion. Divide by \(D^2\). There remain \(253\)
+scalar graphs including \(\one\). Apply \eqref{eq:bern} for \([0,1]\)
+to each graph coefficient, obtaining
+\[
+ \Phi=\sum_{i=0}^7\B_{7,i}(t)
+ \left(c_i+\sum_{Z\ne\one}a_{iZ}Z\right).
+\]
+All nonempty graphs have at most two \(V\)'s, no \(W\), and only loops
+of degree at least two. By Lemma~\ref{lem:bound} we can use the
+conservative bound \(10\). Set \(E_i=10\sum_{Z\ne\one}|a_{iZ}|\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(i\)&\(\lceil10^{12}c_i\rceil\)&\(\lceil10^{12}E_i\rceil\)&
+\(\lceil10^{12}(c_i+E_i)\rceil\)\\
+\midrule
+0 & \(-9065559\)&1957230&\(-7108329\)\\
+1 & \(-9848381\)&1669169&\(-8179212\)\\
+2 & \(-21272488\)&1382999&\(-19889489\)\\
+3 & \(-36798970\)&1100609&\(-35698361\)\\
+4 & \(-49888975\)&837984&\(-49050991\)\\
+5 & \(-54003686\)&566918&\(-53436768\)\\
+6 & \(-42604295\)&287963&\(-42316333\)\\
+7 & \(-9151980\)&1817&\(-9150164\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are the outputs of \file{chern5_exact/verify.py}, with the
+sum rounded only after addition. Each parenthesis in the expansion is
+at most \(-7108329\cdot10^{-12}\). The Bernstein basis sums to one,
+so \(\E\Phi<0\), a contradiction.
+\end{proof}
+
+\section{Thirteen certificates with at most two derivatives}\label{sec:outer}
+\begin{proposition}\label{prop:outer}
+No positive \(b\) in
+\([0,107/2500]\cup[563/10000,3/32]\) is possible.
+\end{proposition}
+
+\subsection{Data and signs}
+Families A and B share the basis in
+\file{chern5_upper/basis.json.gz}. Family C uses \file{tmp/inv/basis10.json}.
+Each basis has \(12\) permutation operators and \(24\) blocks
+of tensors. In each basis, \file{fields} lists the relations of
+Section~\ref{sec:relations} in their multiplier order. Their counts are
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Family & \file{div}&\file{TU}&\file{comm}&\file{minor}& Total &
+Nonnegative forms\\
+\midrule
+A, B&1446&5&626&1752&3829&831\\
+C&2731&8&1038&4123&7900&1560\\
+\bottomrule
+\end{tabular}
+\end{center}
+The list \file{projectors} gives the rank, positive integer \(d_q\)
+and permutation coefficients. Each \file{packets} entry specifies an
+operator and the graphs for its block. Each \file{positive} entry
+\((q,i,j,p,r)\) gives
+\[
+ Y_a=G^q_{ii}+2(p/r)G^q_{ij}+(p/r)^2G^q_{jj}.
+\]
+By \eqref{eq:psd} every \(Y_a\ge0\), and the expansion checks
+\(Y_0=\one\).
+
+For a cell \([L,H]\), the lists \file{squares} for A and \file{polys}
+for B and C specify integer polynomials \(R^q_{is}(b)\). The storage
+order is block, square \(s\), tensor \(i\), and increasing power of
+\(b\) for the polynomial families. A has constant entries.
+The columns of \file{coeff} give the polynomials \(\alpha_i\) for
+relations followed by \(\gamma_a\) for nonnegative forms. Row zero
+is the constant coefficient. Put
+\begin{equation}\label{eq:resid}
+ \Sigma=\sum_q\tr((R^q)^\top G^qR^q),\qquad
+ \Sigma-\sum_i\alpha_i D_i-\sum_a\gamma_aY_a
+       =\sum_{Z,j} r_{Zj} b^j Z .
+\end{equation}
+The sum includes the empty graph. Each surviving graph has at most six
+edges, at most two \(V\)'s, and traces of degrees \(3,4,5\).
+A principal frame leaves one summation index per edge, including loops.
+Each component of \(T\) has absolute value at most one and each
+component of \(V\) at most two. Hence \(|Z|\le4\cdot 5^6<10^5\).
+Define
+\begin{equation}\label{eq:outerbound}
+ E=10^5\sum_{Z,j}|r_{Zj}|H^j,\qquad
+ M=\max_{a,i} C_i(\gamma_a;L,H).
+\end{equation}
+Use \eqref{eq:direct} with \(m\) equal to the number of rows of
+\file{coeff} minus one. Omit identically zero \(\gamma_a\) from the
+maximum, checking that \(a=0\) is retained. Their contributions to
+\eqref{eq:resid} vanish identically.
+
+\subsection{Exact evaluation}
+Family A uses the two cells of \file{chern5_upper/witnesses.json.gz}.
+Each has \(1051\) squares and \(m=9\). Computing the lower triangles
+of the Gram blocks evaluates \(209131\) required entries for the two
+cells together. For B and C, the data in \file{tmp/inv} have names
+\file{polynomial_L_H.json} and \file{p10_L_H.json}, respectively.
+Here \(L,H\) are the exact terminating decimals without trailing zeros.
+For instance the first C file is \file{p10_0.032_0.0428.json}.
+
+For a direct algorithm expand \(R^q_{is}R^q_{js}\) by convolution
+and multiply each lower-triangle entry by \(2-\delta_{ij}\).
+Before reducing any graph, the code accelerates that convolution as
+follows. Write \(r^q_{ise}=[b^e]R^q_{is}\), and \(c^q_\pi\) for
+the operator coefficients. Bound each coefficient of any raw graph by
+\[
+ D_*=\sum_q\left(\sum_\pi|c^q_\pi|\right)
+                    \sum_s\left(\sum_{i,e}|r^q_{ise}|\right)^2 .
+\]
+Indeed, expanding the square of the sum of absolute values counts all
+ordered pairs, even when several pairs map to one graph.
+Choose a power of two \(B>2D_*\), evaluate the factor polynomials
+at \(B\), and compute the resulting integer coefficients of the raw
+graphs. The unique residue in \([-B/2,B/2)\) recovers the constant
+coefficient. Subtract that residue and divide by \(B\), continuing
+through twice the maximum factor degree. The final quotient is checked
+to be zero. Only now apply the reductions involving \(b\).
+Subtract the two multiplier sums in \eqref{eq:resid} by exact polynomial
+arithmetic.
+
+\begin{proof}[Proof of Proposition~\ref{prop:outer}]
+The following table records the resulting integer comparisons.
+Here \(n_r\) counts nonzero graph-power coefficients in \eqref{eq:resid};
+\(n_C\) counts the Bernstein coefficients tested. Endpoints are in
+units of \(10^{-5}\). The two last columns are rounded toward
+\(+\infty\).
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr>{\(}r<{\)}r@{}}
+\toprule
+Family & \(10^5L\)&\(10^5H\)&\(n_r\)&\(n_C\)&
+ \lceil M/10^{25}\rceil &\(\lceil E\rceil\)\\
+\midrule
+A & 0 & 600 & 7049 & 8310 & -1382228 & 2755910708 \\
+A & 600 & 1000 & 6952 & 8310 & -2738711 & 2693857193 \\
+B & 1000 & 2000 & 99711 & 24930 & -155 & 2683784681 \\
+B & 2000 & 2900 & 91305 & 23268 & -11 & 2741788451 \\
+B & 2900 & 3200 & 74381 & 19944 & -40 & 2542957697 \\
+C & 3200 & 4280 & 258768 & 57720 & -63 & 5357028450 \\
+\addlinespace[3pt]
+C & 5630 & 6250 & 223997 & 51480 & -10 & 5039191895 \\
+B & 6250 & 6910 & 108200 & 26592 & -301 & 2863002483 \\
+B & 6910 & 7300 & 39008 & 10692 & -390 & 1362220671 \\
+B & 7300 & 7750 & 38830 & 10692 & -2380 & 1260449496 \\
+B & 7750 & 8250 & 38942 & 10692 & -4356 & 1223586019 \\
+B & 8250 & 8800 & 14517 & 4290 & -5735 & 544158431 \\
+B & 8800 & 9375 & 17330 & 4950 & -19028 & 604642442 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The table is evaluated from the bases and cell data by
+\file{chern5_upper/verify.py}, \file{checkfamily.py} and
+\file{checkten.py}. Since \(b\) is spatially constant, \(\E D_i=0\)
+and the retained \(\gamma_a(b)\le M<0\), we get
+\[
+ 0\le\E\Sigma\le\gamma_0(b)+E
+       \le -10^{25}+6\cdot10^9<0 .
+\]
+The successive endpoints leave only \(4280<10^5 b<5630\) between
+the two excluded ranges.
+\end{proof}
+
+\section{Ten certificates involving the third derivative}\label{sec:central}
+\begin{proposition}\label{prop:central}
+No \(b\) in \([107/2500,563/10000]\) is possible.
+\end{proposition}
+Use \(u=20b-1\), so the required range is \([-18/125,63/500]\).
+In this section \(D_i(u)\) and \(G^q_{ij}(u)\) are linear combinations
+of formal scalar graphs over \(\Q[u]\). A coefficient identity in this
+module can be evaluated on the tensors of any fixed immersion with
+the indicated value of \(u\). We do not vary the immersion with \(u\).
+
+\subsection{Graph lists and fixed matrices}\label{sec:catalog}
+The higher-order data in \file{integers/} use four ordered lists of
+relations labelled \(0,8,9,10\). In list \(9\) keep only the positions
+in \file{indices9.json.gz}, in the specified order. The last column
+counts retained rows of weight at most \(18\).
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+List & \file{div}&\file{TU}&\file{comm}&\file{commV}&\file{alt}&\file{minor}
+ & Retained & Low\\
+\midrule
+0  & 2731&8&1038&0&0&4123&7900&3829\\
+8  & 8410&223&0&951&4318&0&13902&13902\\
+9  & 12961&453&0&302&0&6399&20115&20115\\
+10 & 67047&979&0&2288&0&185430&255744&0\\
+\midrule
+\multicolumn{7}{@{}l}{All retained rows}&297661&37846\\
+\bottomrule
+\end{tabular}
+\end{center}
+The weight of a differential row is the weight of its multiplier plus
+\(1,5,4,5\), respectively, for the first four types. For alternation sum
+\(v_i-1\) over all vertices. For a minor add the marked powers and
+\(6-h\) to the weight of the unmarked part. These rules determine the
+row selections directly from the graphs. Each row is justified separately
+by Section~\ref{sec:relations}, regardless of dependencies between rows.
+
+The catalog contains \(22\) tensor blocks of ranks \(0\) through \(5\).
+The integer matrices \(R_0^q\) in the base data have \(404\) columns
+in total. Write \(\alpha_{0i}\) for the base integer multipliers.
+The list of \(108337\) ordered scalar graphs begins with \(\one\).
+Exactly the first \(33406\) have weight at most \(18\).
+For each scalar graph the sum \(\sum_i(v_i-2)\) is at most six.
+All loops have degree at least two and all traces have degrees three
+through five. Thus the bound \(B_Z\) of \eqref{eq:bound} applies.
+
+\begin{lemma}[Finite expansion]\label{lem:exp}
+For these lists the relations have degree at most three in \(u\)
+and the Gram entries have degree at most two. A common positive
+denominator is \(\Lambda=497664000000\).
+In particular, for \(P_j\) defined by
+\begin{equation}\label{eq:base}
+ \sum_{j=0}^3 u^j P_j
+ =\Lambda\left\{\sum_q\tr((R_0^q)^\top G^q(u)R_0^q)
+                 -\sum_i\alpha_{0i}D_i(u)\right\},
+\end{equation}
+all graph coefficients are integers.
+\end{lemma}
+\begin{proof}
+Use the following finite operations on each row and each lower-triangle
+entry. For a differential row expand every power into a chain and
+apply the product rule described after \eqref{eq:commV}. Replace the
+two curvature corrections by \eqref{eq:q3}--\eqref{eq:q4}, averaging
+over the permutations of the first three or four arguments. For an
+alternation use the signed sum of \(6!\) pairings. For a minor use
+\eqref{eq:minorgraph}. For a Gram entry use the weighted sum of the
+gluings specified by the operator. Apply the scalar reductions and
+collect equal graphs.
+
+Set \(b=(1+u)/20\). Store each rational polynomial as
+\((a_0,a_1,a_2,a_3,d)\) meaning \(\sum a_j u^j/d\) with \(d>0\).
+For a product use ordinary convolution, requiring all coefficients
+of degrees four, five and six to vanish before retaining the first
+four coefficients. Add by common denominators and remove common
+integer factors. Check every output graph against the ordered list.
+For a Gram entry any raw graph already in that list may be retained
+immediately. The resulting least common multiples for the four
+relation lists are, in order,
+\[
+ 1658880000,\quad 2764800000,\quad 13824000000,\quad 497664000000 .
+\]
+For the Gram entries the raw reductions are grouped by rank \(k\)
+and parity \(\eta=(\sum_{j\in f}j+\sum_{(i,j,m)\in E}m+\#v)\bmod2\).
+The denominators before summing the permutations are
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\((k,\eta)\)&\((0,0)\)&\((1,1)\)&\((2,0)\)&\((3,0)\)\\
+Denominator &1&720&115200&864000\\
+\midrule
+\((k,\eta)\)&\((3,1)\)&\((4,0)\)&\((5,1)\)&\\
+Denominator &25920000&1658880000&1036800000&\\
+\bottomrule
+\end{tabular}
+\end{center}
+No cubic coefficient occurs in these Gram reductions. This computation
+uses \file{hcert.py}, \file{pairx.py} and \file{hcint.py} as detailed
+in Appendix~\ref{app:replay}. All displayed denominators divide
+\(\Lambda\), which proves the assertion.
+\end{proof}
+
+\subsection{Polynomial factors on a cell}
+Write \(J=100000\). A cell supplies integers \(a,r\) with \(r>0\),
+rational endpoints \(x_0,x_1\), and integer polynomial matrices
+\(X^q(t)\) and multipliers \(z_i(t)\) of degree at most \(d\). On this cell
+\begin{equation}\label{eq:cell}
+ u=(a+rt)/J,\quad -1\le x_0\le t\le x_1\le1,\qquad x_0<x_1 .
+\end{equation}
+For a rank \(k\), parity \(\eta\) block, \(X^q\) is supported on
+the initial rows of weight at most \(8\) when \(k+\eta\) is even
+and at most \(7\) otherwise. Append zero rows to the size of \(R_0^q\).
+Use \(z_i(t)\) on the low rows of lists \(0,8,9\), in this order,
+and put it equal to zero elsewhere. Set
+\[
+ R^q=R_0^q+X^q(t),\quad \alpha_i=\alpha_{0i}+z_i(t),\qquad
+ \Sigma=\sum_q\tr((R^q)^\top G^q(u)R^q).
+\]
+The tensors of highest weight thus keep their fixed rows.
+Expanding \eqref{eq:base} with the new coefficients gives
+\begin{equation}\label{eq:expand}
+ \Lambda J^3\left(\Sigma-\sum_i\alpha_iD_i(u)\right)
+       =J^3P_0+\sum_{j=0}^m t^j E_j,\qquad m=2d+2,
+\end{equation}
+where
+\begin{align}
+ \sum_j t^j E_j
+ &=J^3\sum_{k=1}^3 u^k P_k-\Lambda J^3\sum_i z_i(t)D_i(u)\notag\\
+ &\quad+\Lambda J^3\sum_q\tr\left(
+     2(R_0^q)^\top G^q(u)X^q+(X^q)^\top G^q(u)X^q\right).
+ \label{eq:coeff}
+\end{align}
+The factor two uses symmetry of \(G^q\). In the first sum
+\(J^3u^k=J^{3-k}(a+rt)^k\), and the same substitution clears all
+powers of \(J\) in the other terms. Hence the \(E_j\) have integer
+coefficients. The three degree bounds are \(3,d+3,2d+2\).
+All cells have \(d\ge12\). In the computation every \(P_k\) with
+\(k>0\), every affected Gram row and every low relation is checked
+to vanish outside the initial \(33406\) coordinates. The bound for
+\(P_0\) below still uses the entire list.
+
+\subsection{Converting the coefficients to a strict sign}
+Write \([Z]\) for the coefficient of a formal graph. Define
+\begin{align}
+ c_j&=[\one]E_j+\delta_{j0}J^3[\one]P_0,\qquad
+ w_j=\sum_{Z\ne\one}B_Z |[Z]E_j|,\label{eq:c}\\
+ R_{\rm fix}&=J^3\sum_{Z\ne\one}B_Z |[Z]P_0|,\qquad
+ R_* = R_{\rm fix}+\sum_{j=0}^m w_j\max(|x_0|,|x_1|)^j.\label{eq:R}
+\end{align}
+Let \(C_*\) be the maximum in \eqref{eq:bern} for
+\(p(t)=\sum c_jt^j\) on \([x_0,x_1]\).
+Taking means in \eqref{eq:expand} at fixed \(b\), the relations vanish
+and Lemma~\ref{lem:bound} gives
+\begin{equation}\label{eq:key}
+ 0\le\Lambda J^3\E\Sigma\le p(t)+R_*\le C_*+R_* .
+\end{equation}
+The bound on \(W\) is used only after integration. No pointwise estimate
+for its norm is required.
+
+\begin{proof}[Proof of Proposition~\ref{prop:central}]
+The table specifies the affine maps and reports the finite
+evaluation of \eqref{eq:c}--\eqref{eq:R}. Each label is the stem of
+the associated \file{.json.gz} file. For a printed interval \([l,h]\)
+in the second column, take \(x_0=(l-a)/r,\ x_1=(h-a)/r\).
+Let \(U_*=\Lambda J^3 2^{172}\,10^{-12}\). The last three columns
+are the ceilings of \(C_*/U_*, R_*/U_*, (C_*+R_*)/U_*\), respectively.
+The factor \(2^{172}\) only sets the reporting scale.
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{@{}l>{\(}l<{\)}>{\(}r<{\)}rr>{\(}r<{\)}r>{\(}r<{\)}@{}}
+\toprule
+File & Ju & a & \(r\)&\(d\)& C_* &\(R_*\)& C_*+R_*\\
+\midrule
+a110&[-14400,-11000]&-11000&3400&14&-50000&3032&-46968\\
+a90&[-11000,-9000]&-9000&2000&13&-50000&3032&-46968\\
+a75&[-9000,-7500]&-7500&1500&12&-50000&3032&-46968\\
+a60&[-7500,-5200]&-6000&1500&14&-23073&3032&-20041\\
+a50&[-5200,-4000]&-5000&1000&12&-26097&3031&-23066\\
+a40&[-4000,-1900]&-4000&2100&14&-50001&3032&-46970\\
+a00&[-1900,2200]&0&2200&14&-88665&3032&-85634\\
+ap4&[2200,6200]&4000&2200&14&-4311730&2378233&-1933497\\
+ap8&[6200,10000]&8000&2000&13&-10873525&3101128&-7772398\\
+ap10&[10000,12600]&10000&2600&14&-18314396&3393307&-14921090\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, a60 uses \(x_0=-1,\ x_1=8/15\), so the absolute-value
+multiplier in \eqref{eq:R} is one in every degree. The maximum control
+in this cell occurs at index \(30\), hence equals \(p(8/15)\).
+The largest of the last-column entries is \(-20041\). Thus the right
+side of \eqref{eq:key} is strictly negative throughout
+\(-14400\le Ju\le12600\), a contradiction. Conversion back to
+\(b=(1+u)/20\) gives the asserted interval.
+\end{proof}
+
+\section{The surviving values and their images}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For \(S>0\) equation~\eqref{eq:simons} gives \(b\le1/5\).
+If \(b<1/5\), Lemma~\ref{lem:near} gives \(b<99/500\).
+Propositions~\ref{prop:large}, \ref{prop:outer} and \ref{prop:central}
+exclude the whole of \((0,99/500]\). Thus \(S=0\) or \(S=5\).
+
+Return to the original metric. When \(S=0\), the unit normal of the
+lift is constant as a vector in \(\R^7\) since
+\(\dd\nu=-\dd F\circ A_0=0\). Hence the image lies in an equator.
+When \(S=5\), \eqref{eq:simons} implies \(\nabla A_0=0\).
+On the connected cover the eigenvalues and multiplicities are constant
+and the eigenspaces form parallel subbundles. If \(X,Y\) are orthonormal
+and belong to different subbundles, curvature preserves the subbundle
+of \(Y\), so \(\ip{R(X,Y)Y}{X}=0\). The Gauss equation gives
+\(1+\lambda\mu=0\) for any two distinct eigenvalues.
+There are at least two since \(A_0\ne0\) and \(\tr A_0=0\), and at
+most two by the product relation. Writing \(p,q\) for their
+multiplicities, we have
+\[
+ p+q=5,\qquad \lambda=\sqrt{q/p},\qquad \mu=-\sqrt{p/q}.
+\]
+Define vector-valued functions
+\[
+ F_\lambda=\frac{\mu F+\nu}{\mu-\lambda},\qquad
+ F_\mu=\frac{\lambda F+\nu}{\lambda-\mu}.
+\]
+Their sum is \(F\), their inner product is zero, and their squared
+norms are \(p/5\) and \(q/5\). Their differentials are \(\dd F\)
+composed with the respective eigenspace projections. For \(Y\) in the
+\(\lambda\)-subbundle \(E_\lambda\), the flat derivative in \(\R^7\)
+satisfies
+\[
+ D_X(\dd F\,Y)=\dd F(\nabla_XY)+
+        \ip XY(\lambda\nu-F),\qquad
+ \lambda\nu-F=\lambda(\mu-\lambda)F_\lambda .
+\]
+Thus \(\R F_\lambda\oplus\dd F(E_\lambda)\) is parallel for the flat
+connection. Parallel transport in the trivial Euclidean bundle fixes
+vectors, so this is a fixed \((p+1)\)-plane. The same argument gives
+the complementary \((q+1)\)-plane. The image lies in the stated product.
+
+In either case the original immersion has image in a connected
+five-dimensional target. Its differential into that target is invertible.
+The image is open by the inverse function theorem and closed by
+compactness. The resulting proper local diffeomorphism onto the target
+is a covering, with compact discrete, hence finite, fibers.
+Exchanging the factors leaves \(p=1,2\).
+Conversely an equator is totally geodesic. On the product, the unit
+normal \((-\sqrt{q/p}\,x,\sqrt{p/q}\,y)\) has the prescribed shape
+operator by differentiation. Thus \(p\lambda+q\mu=0\) and
+\(p\lambda^2+q\mu^2=q+p=5\), as required.
+\end{proof}
+
+\clearpage
+\appendix
+\section{Reproducing the finite lemmas}\label{app:replay}
+\subsection{Data conventions}
+The directory \file{supplement/} is part of this manuscript. All indices
+in the data start at zero, except for the negative graph labels of free
+slots. Compressed inputs are gzip streams of JSON text. Read integer
+tokens as arbitrary-precision integers. Reading them through a binary
+floating-point type can change the sign test.
+
+The lower-order data and their evaluation are specified in
+Sections~\ref{sec:large} and \ref{sec:outer}. In \file{integers/} the
+following descriptions omit the common suffix \file{.json.gz}.
+\begin{enumerate}
+ \item \file{graphs} is the scalar list. Each \file{rows} file, with
+ label \(0,8,9,10\) appended, holds a list of pairs (type, graph)
+ followed by its weight array, as a two-element array. Use
+ \file{indices9} to select \(20115\) of the \(94593\) entries of
+ list \(9\). Use the other lists in full.
+ \item Each \file{catalog} entry is \((q,k,\eta,F,U)\). Here \(q\)
+ is a block identifier, \(F\) lists its tensor graphs and \(U\) lists
+ pairs \((\pi,c_\pi)\). A permutation is the array of images of
+ \(0,\ldots,k-1\).
+ \item \file{base} contains \(86\), the matrices \(R_0^q\) in catalog
+ order, the pairs (list label, base multiplier array), and a copy of
+ \(P_0\). This copy is checked against a full recalculation of
+ \eqref{eq:base}. The exponent \(86\) records the original scaling
+ of the integer factors. The multipliers are already in the squared
+ scale. No real-valued input or rounding is needed.
+ \item Each of the ten files in the table of Section~\ref{sec:central}
+ contains \((a,r,X,z,x_0,x_1,1)\). Endpoints are numerator-denominator
+ pairs. The dimensions of each \(X^q\) are low tensor row, power of
+ \(t\), square column. For \(z\) they are power, low relation row.
+ The last integer means that no further subdivision is used.
+\end{enumerate}
+
+\subsection{An implementation-independent loop}
+All quantities in the next loop can be computed by finite rational
+operations on the listed graphs. Use a dictionary keyed by graph and
+power. Exact isomorphism testing is unnecessary for validity. To match
+the printed bounds, use the graph ordering in \file{netsH.py} for
+the higher-order lists.
+The convention first sorts by valence. For four or more vertices it
+sorts equal valences by incident edge signatures and minimizes the
+edge list over permutations within tied classes. Each signature is a sorted list of pairs
+(endpoint code, power), counting a loop once. The code is the negative
+label of a free end, \(1\) for a loop and \(2+v_j\) for a different
+internal vertex \(j\). For fewer
+vertices it minimizes over all valence-preserving permutations.
+\begin{enumerate}
+ \item Expand the retained zero-mean rows and the Gram entries using
+ Sections~\ref{sec:jet} and \ref{sec:language}. In a direct
+ implementation of \(G^q_{ij}\), for each \(\pi\) move the free
+ slots of \(F_j^q\), glue them to \(F_i^q\), reduce the scalar graph
+ and add \(c_\pi\) times the result. Check \eqref{eq:psd} separately.
+ \item Clear denominators by \(\Lambda\). For \(j\le i\) multiply
+ the scaled Gram entry by
+ \((2-\delta_{ij})\ip{R^q_{0,i}}{R^q_{0,j}}\), where the inner
+ product is over square columns. Sum, then subtract the scaled
+ relations times their base multipliers. This yields \(P_0,\ldots,P_3\).
+ \item For each cell compute the coefficient polynomials of
+ \eqref{eq:coeff}. For entry \(i,j\), \(j\le i\), the change of the
+ factor multiplier is
+ \[
+  (2-\delta_{ij})\big(
+   \ip{R^q_{0,i}}{X^q_j}+\ip{R^q_{0,j}}{X^q_i}
+           +\ip{X^q_i}{X^q_j}\big).
+ \]
+ Use ordinary polynomial products. Replace \(J^3 u^k\) everywhere
+ by \(\sum_{v=0}^k\binom kv a^{k-v}r^v J^{3-k}t^v\).
+ Subtract the low-row terms. This yields the \(E_j\) of
+ \eqref{eq:expand}. For this step one may use the full scalar list
+ and extend the correction arrays by zeros.
+ \item Accumulate the signed constants and the weighted sums of
+ absolute values separately as in \eqref{eq:c}--\eqref{eq:R}.
+ Apply \eqref{eq:bern} to the constants. Compare \(C_*+R_*\)
+ with zero before rounding. Convert the endpoints to \(b\) and
+ check the joins.
+\end{enumerate}
+
+\subsection{Arithmetic safeguards and checks}
+The distributed implementation uses Python integers, rational fractions,
+integer sparse matrices and three C++ source files. The following details
+explain the finite-width parts.
+\begin{itemize}
+ \item \file{pairx.cpp} glues representatives of permutation orbits.
+ If \(F_i=\rho F_{i_0}\), then
+ \(\ip{F_i}{\pi F_j}=\ip{F_{i_0}}{\rho^{-1}\pi F_j}\).
+ A glued path alternates between the two factors until reaching
+ two internal ends or forming a cycle. With at most five free slots
+ per side and the listed vertex types, a pair has at most six
+ internal vertices and nine edges. Each endpoint fits in three bits,
+ each power in five since total weight is at most twenty.
+ The first word stores two vertex-type codes and at most five
+ eleven-bit edges, the second stores the edge count and at most
+ four further edges. A third word records trace multiplicities.
+ Degrees \(0\) to \(7\) use four bits each, \(8\) to \(15\) use three
+ and \(16\) to \(20\) use one. A cycle of degree at most two must
+ involve free slots, so there are at most five such cycles.
+ For larger degrees the total weight limits the multiplicities.
+ \item Each distinct raw key is reduced once. The sum of absolute
+ permutation coefficients is checked to be below \(2^{30}\).
+ Before sparse matrix multiplication the code checks uniqueness
+ of graph columns in a raw row and requires the largest absolute
+ integer entry times this sum to be below \(2^{63}\). This bounds
+ all partial sums even if permutations coincide on a graph.
+ Scaling to common denominators in signed 64-bit arrays is checked
+ before multiplication. The full calculation has \(10757021\)
+ lower-triangle positions across the \(22\) blocks.
+ \item \file{xacc.cpp} accumulates integer dot products and sparse
+ transposes with GMP. For \file{polyX.cpp} split each factor entry
+ as \(s_0+2^{50}s_1\), checking \(|s_i|<2^{50}\).
+ With at most \(128\) square columns and \(65\) coefficients per
+ row, a digit sum contains at most \(2(65+2)128\) products of size
+ below \(2^{100}\). The resulting bound is less than \(2^{115}\).
+ Signed 128-bit intermediates suffice. Recombination and further
+ sums use GMP, with a range test before fixed-width export.
+\end{itemize}
+
+Run \file{python -I -B replay.py} in the supplement root for the full
+calculation. The supplied run used \file{--parallel --jobs 3}.
+The command rebuilds the native libraries, decodes the integer data,
+expands the relations, forms the Gram tables, evaluates the certificates
+and checks coverage. See \file{README.md} for the tested environment.
+The short command \file{python -I -B arithmetic.py} instead reads
+the saved scalar summaries. It checks the central signs with
+\eqref{eq:direct}, the rounded outer bounds and all joins.
+It does not regenerate the tensor expansions.
+
+The symbolic comparison in \file{verify_round49.py} derives the two
+corrections by \eqref{eq:qrec} and all four traces by contraction and
+differentiation. Since these identities are affine in \(b\), comparison
+at formal values \(0,1\) suffices. The low-order and higher-order
+implementations also agree after \(b=(1+u)/20\) on all \(7900\)
+common rows, comprising \(317498\) nonzero graph-power coefficients.
+Separate sample tests of gluing and integer multiplication are diagnostic.
+The sign calculations use every required entry. The computational
+part relies on the correctness of the supplied programs and integer
+arithmetic environment. No numerical rank or solver termination test
+enters the inequalities.
+
+\clearpage
+\subsection{A scalar checkpoint for independent review}
+The 33 integer input files are identified by \file{inputs.sha256}.
+Each line gives a lowercase hex digest, two spaces and the relative
+path in ASCII with a final line feed. The SHA-256 of the manifest is
+\begin{center}
+\footnotesize\ttfamily
+2ce569011cd15721563ae4a72d54578412a806c4e0fdc8347f0bfdc146610c37
+\end{center}
+In the cell a60 the file \file{results/signs/a60.json} gives, in order
+of ascending power, the \(31\) integers \(c_j\) and the \(31\)
+nonnegative integers \(w_j\), under the keys \file{constant} and
+\file{weighted}. The integer \file{fixed} is \(R_{\rm fix}\), and
+\file{denominator} is \(D_{\rm rep}=\Lambda J^3 2^{172}\). Check the entry
+\(C_{30}\) by starting with \(c_{30}\) and successively multiplying
+by \(8/15\) and adding \(c_{29},\ldots,c_0\). Check the other controls
+by \eqref{eq:direct} with \(x_0=-1,\ x_1=8/15\). Their maximum is
+\(C_{30}\). Since \(|x_0|=1\), the remainder is
+\(R_{\rm fix}+\sum_{j=0}^{30} w_j\). The following higher-precision
+integer enclosures allow a check before the coarser reporting in
+Section~\ref{sec:central}.
+\begin{center}
+\small
+\begin{tabular}{@{}l>{\(}r<{\)}>{\(}r<{\)}@{}}
+\toprule
+Quantity \(v\) & \lfloor10^{17}v/D_*'\rfloor &
+                  \lceil10^{17}v/D_*'\rceil\\
+\midrule
+\(c_0\)&-5000013496&-5000013495\\
+\(R_{\rm fix}\)&303094255&303094256\\
+\(C_{30}\)&-2307304737&-2307304736\\
+\(R_*\)&303121049&303121050\\
+\(C_{30}+R_*\)&-2004183687&-2004183686\\
+\bottomrule
+\end{tabular}
+\end{center}
+This checkpoint isolates the scalar comparison from the independent
+task of deriving its input arrays from the contractions.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{CDK}
+S.-S. Chern, M. do Carmo and S. Kobayashi,
+\href{https://link.springer.com/book/10.1007/978-3-642-48272-4}{Minimal
+submanifolds of a sphere with second fundamental form of constant length},
+in \emph{Functional Analysis and Related Fields}, Springer, 1970, 59--75.
+\bibitem{LiXu}
+J. Li, H. Xu, Z. Xu and E. Zhao,
+On Chern conjecture for complete minimal hypersurfaces with constant
+scalar curvature in spheres, preprint (2026),
+\href{https://arxiv.org/abs/2611.40480}{arXiv:2611.40480}.
+\bibitem{PT}
+C.-K. Peng and C.-L. Terng,
+\href{https://www.jstor.org/stable/j.ctt1b7x7tv.12}{Minimal hypersurfaces
+of spheres with constant scalar curvature}, in \emph{Seminar on Minimal
+Submanifolds}, Annals of Mathematics Studies \textbf{103}, Princeton
+University Press, 1983, 177--198.
+\bibitem{Simons}
+J. Simons,
+\href{https://doi.org/10.2307/1970556}{Minimal varieties in Riemannian
+manifolds}, \emph{Ann. of Math.} (2) \textbf{88} (1968), 62--105.
+\bibitem{Tao}
+Y. Tao, Minimal hypersurfaces with constant scalar curvature in
+\(\sph^6\), preprint (2026),
+\href{https://arxiv.org/abs/2605.19495}{arXiv:2605.19495}.
+\bibitem{Yu}
+Y. Yu, Chern's conjecture is true in dimension four:
+every closed minimal hypersurface of \(\sph^5\) with constant \(S\)
+is isoparametric, preprint (2026),
+\href{https://doi.org/10.5281/zenodo.24865343}{Zenodo 24865343}.
+\end{thebibliography}
+\end{document}
+
