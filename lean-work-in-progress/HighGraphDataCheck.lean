@@ -1,4 +1,5 @@
-import GraphEncoding
+import Mathlib.Data.List.Count
+import Mathlib.Tactic.Tauto
 namespace ChernFive
 structure HighGraphRow where
   traces : List ℕ

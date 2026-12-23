@@ -1,5 +1,5 @@
 import GramPacket4Semantic
-import GraphEncoding
+import RawGraph
 namespace ChernFive.GramRadixPacket4TopologyWitness
 noncomputable section
 set_option maxHeartbeats 70000

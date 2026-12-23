@@ -1,5 +1,4 @@
 import GraphSemantics
-import LaplaceSlots
 namespace ChernFive
 noncomputable section
 def component3 (T : Three) : List Ix→ℝ

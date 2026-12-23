@@ -19,7 +19,7 @@ theorem unpackGraphDigits_pack (xs : List Nat) (h : ∀ a∈xs,a<64) (n : Nat) (
       have hk : a+64*packGraphDigits xs≠1 := by omega
       have hn' : xs.length+1≤n := by simp at hn;omega
       simp only [packGraphDigits,unpackGraphDigits,hk,if_false,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt ha,
-        Nat.add_mul_div_left _ _ (by decide : 0<64),Nat.div_eq_of_lt ha,zero_add,ih hxs n hn']
+        Nat.add_mul_div_left _ _ (by decide : 0<64),Nat.div_eq_of_lt ha,Nat.zero_add,ih hxs n hn']
 theorem digitsEdges_edgeDigits (es : List (Nat×Nat×Nat)) : digitsEdges (edgeDigits es)=es := by
   induction es with
   | nil=>rfl
