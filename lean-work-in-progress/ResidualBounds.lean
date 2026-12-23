@@ -36,8 +36,8 @@ theorem low_residual_bound {I : Type*} [Fintype I]
   intro i _
   rw [abs_mul,abs_mul,abs_of_nonneg (pow_nonneg hb0 _)]
   have hpow : b^(r i)≤H^(r i) := pow_le_pow_left₀ hb0 hb1 _
-  have hA := mul_le_mul_of_nonneg_left hpow (abs_nonneg _)
-  have hh := mul_le_mul hA (hz i) (abs_nonneg _) (mul_nonneg (abs_nonneg _) (pow_nonneg (hb0.trans hb1) _))
+  have hA := mul_le_mul_of_nonneg_left hpow (abs_nonneg (a i))
+  have hh := mul_le_mul hA (hz i) (abs_nonneg (z i)) (mul_nonneg (abs_nonneg (a i)) (pow_nonneg (hb0.trans hb1) (r i)))
   exact hh.trans (by ring_nf; rfl)
 #print axioms low_monomial_bound
 #print axioms low_residual_bound

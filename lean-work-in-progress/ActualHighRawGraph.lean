@@ -1,6 +1,6 @@
 import ActualRawGraph
 import ActualHighGraphComponents
-import HighGraphSign
+import HighRawDataBridge
 open scoped BigOperators Matrix Topology ContDiff RealInnerProductSpace Manifold
 open Filter
 namespace ChernFive
@@ -37,33 +37,6 @@ theorem actual_high_raw_scalar_principal {m n : ℕ} (G : RawGraph m n) (r : Fin
   unfold actualWeightedOpenGraph at h
   rw [slotMatrices_empty] at h
   exact h
-def highRowCode (g : HighGraphRow) : GraphCode where
-  nv := g.kinds.length
-  ne := g.edges.length
-  kinds := g.kinds
-  powers := g.edges.map fun q=>q.2.2
-  lhs := g.edges.map Prod.fst
-  rhs := g.edges.map fun q=>q.2.1
-theorem highRowCode_valid (g : HighGraphRow) (h : highGraphCheck g=true) : graphValid (highRowCode g)=true := by
-  have he := (highGraphCheck_sound g h).2.2.1
-  unfold graphValid highRowCode
-  simp only [List.length_map,decide_eq_true_eq,true_and,Bool.true_and,Bool.and_eq_true,List.all_eq_true]
-  constructor
-  · intro i hi
-    obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hi
-    exact (he q hq).1
-  · intro i hi
-    obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hi
-    exact (he q hq).2.1
-def highRowRaw (g : HighGraphRow) (h : highGraphCheck g=true) : RawGraph g.edges.length g.kinds.length :=
-  rawOfCode (highRowCode g) (highRowCode_valid g h)
-theorem highRowRaw_kind (g : HighGraphRow) (h : highGraphCheck g=true) (v : Fin g.kinds.length) :
-    3≤(highRowRaw g h).kind v ∧ (highRowRaw g h).kind v≤5 := by
-  change 3≤g.kinds.getD v.val 0 ∧ g.kinds.getD v.val 0≤5
-  have hk : g.kinds.getD v.val 0∈g.kinds := by simpa [List.getD,v.isLt] using (List.getElem_mem (l:=g.kinds) v.isLt)
-  exact (highGraphCheck_sound g h).2.1 _ hk
 #print axioms actual_high_raw_scalar_principal
-#print axioms highRowCode_valid
-#print axioms highRowRaw_kind
 end
 end ChernFive
