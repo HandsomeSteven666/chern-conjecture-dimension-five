@@ -1,4 +1,5 @@
 import OpenEinsteinTopology
+import Mathlib.Algebra.BigOperators.Fin
 open scoped BigOperators
 namespace ChernFive
 noncomputable section
@@ -19,7 +20,7 @@ theorem followTopology_sound (A : EinsteinWord L M V) (a b : L) (es : List M)
     simp only [followTopology] at h
     split at h
     · rename_i he
-      exact Relation.EqvGen.trans _ (A.right e) _ (Relation.EqvGen.rel _ _ ⟨e,he,rfl⟩) (ih _ _ h)
+      exact Relation.EqvGen.trans _ (A.right e) _ (Relation.EqvGen.rel _ _ ⟨e,he.symm,rfl⟩) (ih _ _ h)
     · split at h
       · rename_i he
         exact Relation.EqvGen.trans _ (A.left e) _

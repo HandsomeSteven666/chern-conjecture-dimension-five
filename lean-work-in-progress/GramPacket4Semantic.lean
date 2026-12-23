@@ -1,7 +1,7 @@
 import GramRadixPacket4TopologyWitness
 import GramRadixPacket4Fast
 import MixedRadixSound
-import ResidualBounds
+import TraceProduct
 open scoped BigOperators
 namespace ChernFive.GramRadixPacket4TopologyWitness
 open ChernFive.GramRadixPacket4

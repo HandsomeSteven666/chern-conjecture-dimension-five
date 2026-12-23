@@ -1,9 +1,9 @@
 import GraphBounds
+import TraceProduct
 open scoped BigOperators
 namespace ChernFive
 noncomputable section
 variable {E V : Type*} [Fintype E] [Fintype V] [DecidableEq E]
-def traceProduct (l : Ix→ℝ) (p : List ℕ) : ℝ := (p.map (moment l)).prod
 theorem traceProduct_bound (l : Ix→ℝ) (h2 : moment l 2=1) (p : List ℕ)
     (hp : ∀ r∈p,2≤r) : |traceProduct l p|≤1 := by
   induction p with

@@ -1,5 +1,6 @@
 import TopologyPathWitness
 import GramRadixPacket4Data
+import Mathlib.Tactic.FinCases
 namespace ChernFive.GramRadixPacket4TopologyWitness
 open ChernFive.GramRadixPacket4
 open scoped BigOperators

@@ -1,4 +1,7 @@
 import CollapsePower
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Prod
 import GraphSemantics
 open scoped BigOperators
 namespace ChernFive
