@@ -37,3 +37,7 @@ Direct structural/sign replay now covers original rows 0 through 13311 (832 grou
 ## Genuine atlas volume and probability measure
 
 `ActualAtlasMetric`, `ActualAtlasVolume`, `ActualCompactPartition`, `ActualDensityContinuity`, `ActualCompactChartIntegral`, `ActualAtlasFinite`, and `ActualMeanVolume` passed fresh Lean v4.19.0 replay. A genuine Mathlib smooth manifold atlas gives the actual immersed Gram metric and compatible volume on overlaps. The finite smooth subordinate partition is derived from compactness, and the resulting global volume is positive and finite on a nonempty compact immersed manifold. `atlasMeanMeasure_probability` then establishes a true probability measure by normalization. All reported theorems use only standard axioms. The actual covariant divergence and tensor integral identities remain to be reconstructed; no original Chern conjecture claim is made.
+
+## Current commutator source checkpoint (27 December 2026)
+
+[Verified incremental source volumes and replay instructions](checkpoints/2026-12-27/commutator-stage/README.md). The latest checkpoint contains 962 new checked source modules: 144/153 original source rows of one commutator topology, B00–B12 complete original weighted-column joints, and B13 116/144 individually checked weighted columns with 8/10 subgroup joints. The full conjecture, remaining central certificate and geometric exclusion of S > 5 remain unclosed.
