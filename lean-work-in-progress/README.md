@@ -41,3 +41,7 @@ Direct structural/sign replay now covers original rows 0 through 13311 (832 grou
 ## Current commutator source checkpoint (27 December 2026)
 
 [Verified incremental source volumes and replay instructions](checkpoints/2026-12-27/commutator-stage/README.md). The latest checkpoint contains 962 new checked source modules: 144/153 original source rows of one commutator topology, B00–B12 complete original weighted-column joints, and B13 116/144 individually checked weighted columns with 8/10 subgroup joints. The full conjecture, remaining central certificate and geometric exclusion of S > 5 remain unclosed.
+
+## Current commutator and Gram catalog checkpoint (28 December 2026)
+
+[Verified incremental source volumes and replay instructions](checkpoints/2026-12-28/commutator-stage/README.md). The 28 December increment adds 118 previously unpublished, checked Lean source modules. The selected Comm3 topology has 153/153 source-row integral-zero results; B13 and B14 each have 144/144 weighted columns and ten subgroup joints. All 22 original Gram projector coefficient identities are checked, together with a trace nonnegativity theorem for the original weight catalog and supplied factor/tensor data. The actual pointwise Gram/source/residual linkage, residual budgets, remaining source topologies and full Chern conjecture are not yet verified.
