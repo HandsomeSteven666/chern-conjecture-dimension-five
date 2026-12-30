@@ -50,3 +50,8 @@ Direct structural/sign replay now covers original rows 0 through 13311 (832 grou
 ## Actual rank-two and central-cell geometry checkpoint (30 December 2026)
 
 [Verified incremental source volumes and replay instructions](checkpoints/2026-12-30/central-geometry-stage/README.md). This checkpoint adds 1,439 verified source modules, 2,172/2,415 integrated original rank-two certificate rows, the actual base03 partial Gram trace identity, and 45 original B00/B13/B14 central-cell zero-mean columns connected to the named conditional a60 manifold theorem. The remaining source families, literal pointwise identity and residual bounds are still pending. The full conjecture remains unverified.
+
+
+## Actual 75-column central-cell geometry checkpoint (31 December 2026)
+
+[Verified incremental source and replay instructions](checkpoints/2026-12-31/central-geometry-stage/README.md). This increment adds 80 verified Lean source modules and connects 75 distinct original B00/B01/B02/B13/B14 merged zero-mean columns to the named conditional a60 manifold theorem. The original rank-two source bank is unchanged at 2,172/2,415. Remaining B03–B12 and four prefix source identifiers, the actual local coefficient identity and residual conditions are not fully instantiated. The complete spherical Chern conjecture remains unverified.
